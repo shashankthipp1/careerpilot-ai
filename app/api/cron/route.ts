@@ -5,6 +5,33 @@ export async function GET(r: Request) {
   try {
     if (r.headers.get("authorization") !== "Bearer " + env("CRON_SECRET"))
       return new Response(null, { status: 401 });
+    if (new URL(r.url).searchParams.get("check") === "openai") {
+      const response = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + env("OPENAI_API_KEY"),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          input: "Reply with exactly the word ready.",
+          max_output_tokens: 16,
+          store: false,
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const result = await response.json();
+      const ok =
+        response.ok &&
+        result.status === "completed" &&
+        result.output?.some(
+          (entry: { type: string }) => entry.type === "message",
+        );
+      return Response.json(
+        { ok: Boolean(ok), status: response.status, code: result.error?.code },
+        { status: ok ? 200 : 502, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     const db = admin();
     await db
       .from("request_limits")
