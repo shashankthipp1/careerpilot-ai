@@ -7,5 +7,10 @@ export default async function Dashboard() {
       data: { user },
     } = await db.auth.getUser();
   if (!user) redirect("/auth");
-  return <Workspace email={user.email || ""} />;
+  return (
+    <Workspace
+      email={user.email || ""}
+      geminiReady={Boolean(process.env.GEMINI_API_KEY)}
+    />
+  );
 }

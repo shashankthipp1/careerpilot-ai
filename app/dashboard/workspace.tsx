@@ -66,8 +66,15 @@ async function api(path: string, body: object = {}) {
   return j;
 }
 const err = "Check your session, connection and database migration.";
-export default function Workspace({ email }: { email: string }) {
+export default function Workspace({
+  email,
+  geminiReady,
+}: {
+  email: string;
+  geminiReady: boolean;
+}) {
   const router = useRouter();
+  const [provider, setProvider] = useState("Gemini");
   const [t, tab] = useState("overview"),
     [rows, set] = useState<Record<string, Row[]>>({}),
     [msg, say] = useState("Loading workspace…"),
@@ -717,25 +724,68 @@ export default function Workspace({ email }: { email: string }) {
             ))}
             {t === "messages" && (
               <>
+                <label>
+                  Writing assistant
+                  <select
+                    disabled={busy}
+                    value={provider}
+                    onChange={(e) => setProvider(e.target.value)}
+                  >
+                    <option>Gemini</option>
+                    <option>OpenAI</option>
+                  </select>
+                </label>
                 <p>
-                  Generate sends these fields, your profile and latest resume
-                  text to OpenAI.
+                  {provider === "Gemini"
+                    ? "Gemini receives only the message type, style and job title. Keep the title free of personal details. Names and company are added locally. Other fields are excluded."
+                    : "OpenAI receives all fields, your profile and latest resume text. API charges may apply."}
                 </p>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || (provider === "Gemini" && !geminiReady)}
                   onClick={() =>
                     run(async () => {
-                      const j = await api("write", {
-                        item,
-                        profile: rows.profiles[0]?.data,
-                        resume: rows.resumes[0]?.data["Resume text"],
+                      const j = await api(
+                        "write",
+                        provider === "Gemini"
+                          ? {
+                              provider,
+                              item: {
+                                Type: item.Type,
+                                Style: item.Style,
+                                Job: item.Job,
+                              },
+                            }
+                          : {
+                              provider,
+                              item,
+                              profile: rows.profiles[0]?.data,
+                              resume: rows.resumes[0]?.data["Resume text"],
+                            },
+                      );
+                      const names: Fields = {
+                        Recruiter: item.Recruiter || "there",
+                        Company: item.Company || "your company",
+                        Name: rows.profiles[0]?.data.Name || "[Your name]",
+                      };
+                      edit({
+                        ...item,
+                        Message:
+                          provider === "Gemini"
+                            ? j.text.replace(
+                                /\[(Recruiter|Company|Name)\]/g,
+                                (_: string, k: string) => names[k],
+                              )
+                            : j.text,
                       });
-                      edit({ ...item, Message: j.text });
                     })
                   }
                 >
-                  {item.Message ? "Regenerate" : "Generate"}
+                  {provider === "Gemini" && !geminiReady
+                    ? "Gemini setup pending"
+                    : item.Message
+                      ? "Regenerate"
+                      : "Generate"}
                 </button>
               </>
             )}

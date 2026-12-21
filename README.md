@@ -26,6 +26,7 @@ In Vercel select Add New → Project, authorize GitHub and import shashankthipp1
 | NEXT_PUBLIC_SUPABASE_ANON_KEY | Supabase project publishable key |
 | SUPABASE_SERVICE_ROLE_KEY | Private Supabase service role key for server operations including rate limits |
 | APP_URL | Exact production origin with https and no trailing slash, or http://localhost:3000 locally |
+| GEMINI_API_KEY | Sensitive Google AI Studio key for Gemini 3.1 Flash-Lite. Redeploy after saving. |
 | OPENAI_API_KEY | Private key with Responses API access to gpt-4.1-mini |
 | GOOGLE_CLIENT_ID | Google web client ID |
 | GOOGLE_CLIENT_SECRET | Google web client secret |
@@ -41,7 +42,7 @@ In Google Cloud enable Gmail API, configure the consent screen and add your acco
 
 - Create two accounts. Save a private recruiter with one and check isolation with the other. Test password reset and sign-out.
 - Enter profile and resume text. Settings accepts IANA time zones such as Asia/Kolkata. Job search links open external results. Save jobs manually and set Applied date only after applying.
-- In AI Message Studio generation shares form content, profile and latest saved resume text with OpenAI. Review the result before saving. Use draft transfers the body. LinkedIn sending is manual. Mark a record Sent to begin tracking.
+- Message Studio defaults to Gemini. Only message type, style and job title go to Gemini. Keep personal details out of the title. Names and company are substituted in the browser. Selecting OpenAI shares form content, profile and latest saved resume text with OpenAI. No automatic provider switching. Review the result before saving. Use draft transfers the body. LinkedIn sending is manual. Mark a record Sent to begin tracking.
 - Test Gmail only with an address you control. Review the recipient, subject and body before approving. A send attempt permanently claims the draft ID. On an uncertain result check Gmail Sent before making any new draft. Reply in the same thread from the original recipient and use Check replies. Verify that pending tasks close.
 - Day zero is the initial send. Reminders for days 3, 7 and 14 use calendar dates. Additional custom dates create separate tasks. Reminders appear in the dashboard only.
 
@@ -50,3 +51,4 @@ In Google Cloud enable Gmail API, configure the consent screen and add your acco
 Personal workspace scale. Lists load all owner records in batches and paginate locally. Associations use names and task source IDs. Resumes store text and optional links. For future job feeds, map authorized provider results to the job_opportunities fields in app/model.ts and deduplicate source URLs before user-approved import. No automatic applications.
 
 Sync checks the 30 least recently updated open tracked threads per account per run, with retries for transient read errors. It does not import unrelated mail or match new threads. Cron processes accounts sequentially under a 60-second budget. Review batching and monitoring before increasing volume. Gmail refresh tokens are in a server-only database table without additional application-level encryption. Consider managed token encryption before public rollout. This repo does not provision external services or certify provider approval.
+
