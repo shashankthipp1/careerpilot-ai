@@ -9,6 +9,11 @@ export async function GET(r: NextRequest) {
       state = randomUUID(),
       url = r.nextUrl;
     if (url.pathname.endsWith("/connect")) {
+      if (
+        !process.env.GOOGLE_CLIENT_ID?.trim() ||
+        !process.env.GOOGLE_CLIENT_SECRET?.trim()
+      )
+        return NextResponse.redirect(env("APP_URL") + "/dashboard?gmail=setup");
       const params = new URLSearchParams({
         client_id: env("GOOGLE_CLIENT_ID"),
         response_type: "code",
@@ -68,7 +73,9 @@ export async function GET(r: NextRequest) {
     res.cookies.set("gmail_state", "", { path: "/api/mail", maxAge: 0 });
     return res;
   } catch (e) {
-    return fail(e);
+    if (e instanceof Issue && e.status === 401)
+      return NextResponse.redirect(new URL("/auth", r.url));
+    return NextResponse.redirect(new URL("/dashboard?gmail=retry", r.url));
   }
 }
 export async function POST(r: NextRequest) {
@@ -79,7 +86,13 @@ export async function POST(r: NextRequest) {
       db = admin(),
       ok = () => Response.json({ ok: true });
     if (action === "status")
-      return Response.json({ email: (await account(uid))?.email });
+      return Response.json({
+        email: (await account(uid))?.email,
+        configured: Boolean(
+          process.env.GOOGLE_CLIENT_ID?.trim() &&
+          process.env.GOOGLE_CLIENT_SECRET?.trim(),
+        ),
+      });
     if (action === "disconnect") {
       await db
         .from("integration_accounts")

@@ -76,6 +76,7 @@ export default function Workspace({
   const router = useRouter();
   const [provider, setProvider] = useState("Gemini");
   const [t, tab] = useState("overview"),
+    [gmailError, setGmailError] = useState(false),
     [rows, set] = useState<Record<string, Row[]>>({}),
     [msg, say] = useState("Loading workspace…"),
     [busy, lock] = useState(false),
@@ -124,7 +125,15 @@ export default function Workspace({
       .then(() => say(""))
       .catch(() => say(err));
     void api("mail/status")
-      .then((j) => connect(j.email || "Disconnected"))
+      .then((j) => {
+        const result = new URLSearchParams(location.search).get("gmail");
+        if (result) {
+          tab("user_preferences");
+          setGmailError(result === "retry");
+          history.replaceState(null, "", "/dashboard");
+        }
+        connect(j.configured ? j.email || "Disconnected" : "Setup required");
+      })
       .catch(() => connect("Configuration needed"));
   }, []);
   const title = names[keys.indexOf(t)],
@@ -352,9 +361,40 @@ export default function Workspace({
           <section>
             <h2>Gmail · {account}</h2>
             <div className="row">
-              <form action="/api/mail/connect">
-                <button>Connect Gmail</button>
-              </form>
+              {account === "Setup required" ? (
+                <div>
+                  <p>
+                    Gmail needs a Google OAuth web client before you can
+                    connect. Your drafts are still available.
+                  </p>
+                  <details className="mt-3">
+                    <summary>Setup instructions for the site owner</summary>
+                    <p>
+                      Enable Gmail API in Google Cloud, configure the consent
+                      screen and create a Web application client with this
+                      redirect URI:
+                    </p>
+                    <code>
+                      https://careerpilot-ai-pi-ten.vercel.app/api/mail/callback
+                    </code>
+                    <p>
+                      Save GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET as
+                      production environment variables in Vercel and redeploy.
+                      Never enter a client secret in a draft.
+                    </p>
+                  </details>
+                </div>
+              ) : account === "Checking…" ? null : (
+                <form action="/api/mail/connect">
+                  {gmailError && (
+                    <p role="alert">
+                      Gmail connection was cancelled or failed. Retry and grant
+                      both permissions.
+                    </p>
+                  )}
+                  <button>Connect Gmail</button>
+                </form>
+              )}
               {account.includes("@") && (
                 <>
                   <button
