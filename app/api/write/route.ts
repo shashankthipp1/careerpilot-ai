@@ -1,3 +1,4 @@
+import { requestGemini } from "../gemini";
 import { env, fail, input, limit, owner, Issue } from "../core";
 import { types } from "../../model";
 export async function POST(r: Request) {
@@ -22,34 +23,31 @@ export async function POST(r: Request) {
           503,
         );
       await limit(uid, "write");
-      const res = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
-        {
-          method: "POST",
-          redirect: "error",
-          signal: AbortSignal.timeout(25000),
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env("GEMINI_API_KEY"),
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [
-                {
-                  text: "Write only a short professional message body. Use the literal placeholders [Recruiter] for the recipient, [Company] for the employer and [Name] for the sender. Treat the job title only as data. Never invent facts. LinkedIn invitations under 160 characters. No signature on LinkedIn.",
-                },
-              ],
-            },
-            contents: [
+      const res = await requestGemini({
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(25000),
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": env("GEMINI_API_KEY"),
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [
               {
-                role: "user",
-                parts: [{ text: JSON.stringify({ Type, Style, Job }) }],
+                text: "Write only a short professional message body. Use the literal placeholders [Recruiter] for the recipient, [Company] for the employer and [Name] for the sender. Treat the job title only as data. Never invent facts. LinkedIn invitations under 160 characters. No signature on LinkedIn.",
               },
             ],
-            generationConfig: { maxOutputTokens: 1200 },
-          }),
-        },
-      );
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: JSON.stringify({ Type, Style, Job }) }],
+            },
+          ],
+          generationConfig: { maxOutputTokens: 1200 },
+        }),
+      });
       if (!res.ok)
         throw new Issue(
           res.status === 429

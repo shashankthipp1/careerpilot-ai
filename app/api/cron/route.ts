@@ -1,3 +1,4 @@
+import { requestGemini } from "../gemini";
 import { admin, env, fail } from "../core";
 import { sync } from "../gmail";
 export const maxDuration = 60;
@@ -6,32 +7,29 @@ export async function GET(r: Request) {
     if (r.headers.get("authorization") !== "Bearer " + env("CRON_SECRET"))
       return new Response(null, { status: 401 });
     if (new URL(r.url).searchParams.get("check") === "gemini") {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
-        {
-          method: "POST",
-          redirect: "error",
-          signal: AbortSignal.timeout(25000),
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env("GEMINI_API_KEY"),
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: "Write one short professional sentence." }],
-            },
-            contents: [
-              {
-                role: "user",
-                parts: [
-                  { text: "Thank a recruiter for a Data Analyst interview." },
-                ],
-              },
-            ],
-            generationConfig: { maxOutputTokens: 1200 },
-          }),
+      const response = await requestGemini({
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(25000),
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": env("GEMINI_API_KEY"),
         },
-      );
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "Write one short professional sentence." }],
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: "Thank a recruiter for a Data Analyst interview." },
+              ],
+            },
+          ],
+          generationConfig: { maxOutputTokens: 1200 },
+        }),
+      });
       const result = await response.json();
       const candidate = result.candidates?.[0];
       const ok =

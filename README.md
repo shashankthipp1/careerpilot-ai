@@ -26,7 +26,7 @@ In Vercel select Add New → Project, authorize GitHub and import shashankthipp1
 | NEXT_PUBLIC_SUPABASE_ANON_KEY | Supabase project publishable key |
 | SUPABASE_SERVICE_ROLE_KEY | Private Supabase service role key for server operations including rate limits |
 | APP_URL | Exact production origin with https and no trailing slash, or http://localhost:3000 locally |
-| GEMINI_API_KEY | Sensitive Google AI Studio key for Gemini 3.1 Flash-Lite. Redeploy after saving. |
+| GEMINI_API_KEY | Sensitive Google AI Studio key for Gemini 3.5 Flash-Lite. A 404 or 503 retries with Gemini 3.1 Flash-Lite. Redeploy after saving. |
 | OPENAI_API_KEY | Private key with Responses API access to gpt-4.1-mini |
 | GOOGLE_CLIENT_ID | Google web client ID |
 | GOOGLE_CLIENT_SECRET | Google web client secret |
@@ -51,4 +51,5 @@ In Google Cloud enable Gmail API, configure the consent screen and add your acco
 Personal workspace scale. Lists load all owner records in batches and paginate locally. Associations use names and task source IDs. Resumes store text and optional links. For future job feeds, map authorized provider results to the job_opportunities fields in app/model.ts and deduplicate source URLs before user-approved import. No automatic applications.
 
 Sync checks the 30 least recently updated open tracked threads per account per run, with retries for transient read errors. It does not import unrelated mail or match new threads. Cron processes accounts sequentially under a 60-second budget. Review batching and monitoring before increasing volume. Gmail refresh tokens are in a server-only database table without additional application-level encryption. Consider managed token encryption before public rollout. This repo does not provision external services or certify provider approval.
+
 

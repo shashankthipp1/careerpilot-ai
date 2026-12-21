@@ -6,7 +6,8 @@ import { runInNewContext } from "node:vm";
 
 test("Gemini sends only approved fields and never switches providers on quota errors", async () => {
   const code = ts.transpileModule(
-    readFileSync("app/api/write/route.ts", "utf8"),
+    readFileSync("app/api/gemini.ts", "utf8") +
+      readFileSync("app/api/write/route.ts", "utf8"),
     {
       compilerOptions: {
         module: ts.ModuleKind.CommonJS,
@@ -40,7 +41,12 @@ test("Gemini sends only approved fields and never switches providers on quota er
   };
   runInNewContext(code, {
     exports: api,
-    require: (id) => (id === "../core" ? core : { types: "Thank you" }),
+    require: (id) =>
+      id === "../gemini"
+        ? api
+        : id === "../core"
+          ? core
+          : { types: "Thank you" },
     process: { env: { GEMINI_API_KEY: "mock" } },
     Response,
     AbortSignal,
