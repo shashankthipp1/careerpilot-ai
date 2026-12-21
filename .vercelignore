@@ -1,0 +1,6 @@
+.env*
+supabase/.temp
+.vercel
+.git
+.next
+node_modules
