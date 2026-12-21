@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body {
+  background: #f4f7fb;
+  color: #172640;
+  font: 15px/1.55 system-ui;
+}
+h1,
+h2,
+b,
+strong {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.15;
+  margin: 16px 0;
+}
+h2 {
+  font-size: 20px;
+  margin: 14px 0;
+}
+p,
+small {
+  color: #586985;
+}
+button,
+.btn {
+  background: #2856dc;
+  color: white;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+button:hover,
+.btn:hover {
+  filter: brightness(0.88);
+}
+button:disabled {
+  opacity: 0.55;
+}
+input,
+select,
+textarea,
+.soft {
+  color: #243858;
+  background: white;
+  border: 1px solid #d9e1ed;
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+label {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+textarea {
+  min-height: 130px;
+}
+section,
+article {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: clamp(15px, 2vw, 28px);
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 18px #17264004;
+}
+aside,
+.hero {
+  background: radial-gradient(ellipse at top left, #203965, #0b1730 65%);
+  color: white;
+  padding: 22px;
+}
+aside button {
+  width: 100%;
+  background: none;
+  color: #c0cde3;
+  font-size: 14px;
+  text-align: left;
+}
+aside button.active,
+aside button:hover {
+  background: #29477b;
+  color: white;
+}
+header,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+main {
+  padding: clamp(16px, 4vw, 60px);
+  max-width: 1320px;
+  margin: auto;
+  min-width: 0;
+  align-self: start;
+  width: 100%;
+}
+.gridcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.gridcards article {
+  margin: 0;
+}
+.hero {
+  border: 0;
+  padding: clamp(26px, 6vw, 90px);
+  border-radius: 28px;
+}
+.hero p {
+  color: #cad6ea;
+  max-width: 490px;
+  margin: 24px 0;
+}
+.hero h1 {
+  font-size: clamp(42px, 6vw, 80px);
+  letter-spacing: -0.06em;
+}
+.hero em {
+  color: #64e6c0;
+  font-style: normal;
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 21px;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+.brand svg {
+  color: #38bfaa;
+}
+progress {
+  accent-color: #3766eb;
+  width: 100%;
+}
+dialog {
+  padding: 24px;
+  border-radius: 16px;
+  width: min(540px, 95vw);
+}
+dialog::backdrop {
+  background: #101d38aa;
+}
+output {
+  display: block;
+  color: #92400e;
+  background: #fff4d6;
+  padding: 10px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+output:empty {
+  display: none;
+}
+@media (min-width: 840px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    min-height: 100vh;
+  }
+  aside nav {
+    position: sticky;
+    top: 12px;
+  }
+  aside select {
+    display: none;
+  }
+}
+@media (max-width: 839px) {
+  aside button {
+    display: none;
+  }
+  aside select {
+    width: 100%;
+    margin-top: 12px;
+  }
+}
