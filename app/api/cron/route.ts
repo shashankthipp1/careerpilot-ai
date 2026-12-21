@@ -5,6 +5,53 @@ export async function GET(r: Request) {
   try {
     if (r.headers.get("authorization") !== "Bearer " + env("CRON_SECRET"))
       return new Response(null, { status: 401 });
+    if (new URL(r.url).searchParams.get("check") === "gemini") {
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        {
+          method: "POST",
+          redirect: "error",
+          signal: AbortSignal.timeout(25000),
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env("GEMINI_API_KEY"),
+          },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "Write one short professional sentence." }],
+            },
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: "Thank a recruiter for a Data Analyst interview." },
+                ],
+              },
+            ],
+            generationConfig: { maxOutputTokens: 1200 },
+          }),
+        },
+      );
+      const result = await response.json();
+      const candidate = result.candidates?.[0];
+      const ok =
+        response.ok &&
+        candidate?.finishReason === "STOP" &&
+        candidate.content?.parts?.some(
+          (part: { thought?: boolean; text?: string }) =>
+            !part.thought && part.text?.trim(),
+        );
+      return Response.json(
+        {
+          ok: Boolean(ok),
+          status: response.status,
+          code: result.error?.status,
+          reason: result.error?.details?.[0]?.reason,
+          finish: candidate?.finishReason,
+        },
+        { status: ok ? 200 : 502, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     if (new URL(r.url).searchParams.get("check") === "openai") {
       const response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
